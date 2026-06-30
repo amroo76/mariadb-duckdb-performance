@@ -1,0 +1,10 @@
+   CREATE USER 'replication_user'@'%' IDENTIFIED BY '.userMDS00';
+   GRANT REPLICATION SLAVE ON *.* TO 'replication_user'@'%';
+   CREATE USER 'replication_user'@'127.0.0.1' IDENTIFIED BY '.userMDS00';
+   GRANT REPLICATION SLAVE ON *.* TO 'replication_user'@'%';
+   CREATE USER 'replication_user'@'localhost' IDENTIFIED BY '.userMDS00';
+   GRANT REPLICATION SLAVE ON *.* TO 'replication_user'@'localhost';
+   create user 'tester'@'%' identified by '.userMDS00';grant SELECT,INSERT,DELETE,UPDATE,CREATE,DROP,PROCESS,USAGE,INDEX,SHOW DATABASES on *.* to 'tester'@'%' ;
+   create user 'tester'@'localhost' identified by '.userMDS00';grant SELECT,INSERT,DELETE,UPDATE,CREATE,DROP,PROCESS,USAGE,INDEX,SHOW DATABASES on *.* to 'tester'@'localhost' ;
+   create user 'dim'@'%' identified by '.userMDS00';grant SELECT,INSERT,DELETE,UPDATE,CREATE,DROP,PROCESS,USAGE,INDEX,SHOW DATABASES on *.* to 'dim'@'%' ;
+   create user 'dim'@'localhost' identified by '.userMDS00';grant SELECT,INSERT,DELETE,UPDATE,CREATE,DROP,PROCESS,USAGE,INDEX,SHOW DATABASES on *.* to 'dim'@'localhost' ;

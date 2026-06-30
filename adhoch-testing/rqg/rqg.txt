@@ -1,0 +1,62 @@
+Clone:  git clone https://github.com/MariaDB/randgen.git
+
+#date,string and json
+---------------------------------------------------------
+mkdir -p /var/log/randgen
+
+perl gentest.pl \
+  --grammar=conf/optimizer/optimizer_no_subquery.yy \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  --validator=ResultsetComparator \
+  --threads=4 \
+  --duration=1200 \
+  --queries=10000000 \
+  > /var/log/randgen/default_stress.log 2>&1 &
+  
+# 
+UPDATE test_rqg_db.C 
+SET col_varchar_64_not_null = '2026-06-27 21:55:00',
+    col_char_255_not_null = 'fuzz_test_string_123'
+WHERE pk % 2 = 0;
+
+perl gentest.pl \
+  --grammar=conf/optimizer/type_fuzz.yy \
+  --threads=30 \
+  --duration=144000 \
+  --queries=1000000000 \
+  --validator=ResultsetComparator \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  > /var/log/randgen/type_stress.log 2>&1 &
+  
+ 
+ #json functions
+ ---------------------------------------------------------
+  UPDATE test_rqg_db.C 
+SET col_varchar_64_not_null = '2026-06-27 21:55:00',
+    col_char_255_not_null = 'fuzz_test_string_123'
+WHERE pk % 2 = 0;
+  
+  perl gentest.pl \
+  --grammar=conf/optimizer/json_fuzz.yy \
+  --queries=5000000 \
+  --threads=30 \
+  --duration=144000 \
+  --validator=ResultsetComparator \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  > /var/log/randgen/json_fuzz.log 2>&1 &
+  
+ # json advanced with more payloads
+ ---------------------------------------------------
+   perl gentest.pl \
+  --grammar=conf/optimizer/json_fuzz_advanced.yy \
+  --queries=5000000 \
+  --threads=30 \
+  --duration=144000 \
+  --validator=ResultsetComparator \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  --dsn="dbi:MariaDB:database=test_rqg_db;user=root;password=.userMDS00;host=127.0.0.1" \
+  > /var/log/randgen/json_fuzz_advanced.log 2>&1 &
+  

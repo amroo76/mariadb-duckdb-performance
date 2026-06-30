@@ -1,0 +1,14 @@
+--SELECT run_in_duckdb('PRAGMA max_temp_directory_size = ''900GB''');
+SELECT run_in_duckdb('PRAGMA threads = ''16''');
+SELECT run_in_duckdb('PRAGMA preserve_insertion_order = ''false''');
+SELECT run_in_duckdb('PRAGMA allocator_flush_threshold = ''16MB''');
+SELECT run_in_duckdb('PRAGMA allocator_bulk_deallocation_flush_threshold = ''64MB''');
+#allocator_background_threads = true;
+SELECT run_in_duckdb('PRAGMA allocator_background_threads = ''true''');
+SELECT run_in_duckdb('PRAGMA force_checkpoint');
+SELECT run_in_duckdb('SELECT value FROM duckdb_settings() WHERE name = ''threads''');
+SELECT run_in_duckdb('SELECT value FROM duckdb_settings() WHERE name = ''memory_limit''');
+SELECT run_in_duckdb('SELECT value FROM duckdb_settings() WHERE name = ''preserve_insertion_order''');
+SELECT run_in_duckdb('SELECT value FROM duckdb_settings() WHERE name = ''allocator_flush_threshold''');
+SELECT run_in_duckdb('SELECT value FROM duckdb_settings() WHERE name = ''allocator_bulk_deallocation_flush_threshold''');
+SELECT run_in_duckdb('SELECT value FROM duckdb_settings() WHERE name = ''allocator_background_threads''');

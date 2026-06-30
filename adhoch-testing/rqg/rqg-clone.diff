@@ -1,0 +1,76 @@
+diff --git a/lib/DBServer/MySQL/MySQLd.pm b/lib/DBServer/MySQL/MySQLd.pm
+index 06d8abe0..03cc8379 100644
+--- a/lib/DBServer/MySQL/MySQLd.pm
++++ b/lib/DBServer/MySQL/MySQLd.pm
+@@ -1105,7 +1105,6 @@ sub dbh {
+                                                {PrintError => 0,
+                                                 RaiseError => 0,
+                                                 AutoCommit => 1,
+-                                                mysql_auto_reconnect => 1});
+         }
+     } else {
+         say("Connecting to ".$self->[MYSQLD_PORT]);
+@@ -1115,7 +1114,6 @@ sub dbh {
+                                            {PrintError => 0,
+                                             RaiseError => 0,
+                                             AutoCommit => 1,
+-                                            mysql_auto_reconnect => 1});
+     }
+     if(!defined $self->[MYSQLD_DBH]) {
+         sayError("(Re)connect to ".$self->[MYSQLD_PORT]." failed due to ".$DBI::err.": ".$DBI::errstr);
+diff --git a/lib/GenTest/App/Gendata.pm b/lib/GenTest/App/Gendata.pm
+index 7a41de4f..635e59ab 100644
+--- a/lib/GenTest/App/Gendata.pm
++++ b/lib/GenTest/App/Gendata.pm
+@@ -202,7 +202,8 @@ sub run {
+     if ($spec_file ne '') {
+         open(CONF , $spec_file) or croak "unable to open specification file '$spec_file': $!";
+         read(CONF, my $spec_text, -s $spec_file);
+-        eval ($spec_text);
++	#eval ($spec_text);
++	eval "no strict 'vars'; $spec_text";
+         croak "Unable to load $spec_file: $@" if $@;
+     }
+ 
+diff --git a/lib/GenTest/Executor.pm b/lib/GenTest/Executor.pm
+index 319f571d..1aa07ed7 100644
+--- a/lib/GenTest/Executor.pm
++++ b/lib/GenTest/Executor.pm
+@@ -101,7 +101,7 @@ sub new {
+ sub newFromDSN {
+ 	my ($self,$dsn,$channel) = @_;
+ 	
+-	if ($dsn =~ m/^dbi:mysql:/i) {
++	if ($dsn =~ m/^dbi:(mysql|MariaDB):/i) {
+ 		require GenTest::Executor::MySQL;
+ 		return GenTest::Executor::MySQL->new(dsn => $dsn, channel => $channel);
+ 	} elsif ($dsn =~ m/^dbi:drizzle:/i) {
+diff --git a/lib/GenTest/Executor/MySQL.pm b/lib/GenTest/Executor/MySQL.pm
+index aa9b5227..56a5c5cc 100644
+--- a/lib/GenTest/Executor/MySQL.pm
++++ b/lib/GenTest/Executor/MySQL.pm
+@@ -656,12 +656,11 @@ my $query_no = 0;
+ 
+ sub init {
+     my $executor = shift;
+-    my $dbh = DBI->connect($executor->dsn(), undef, undef, {
++    my $dbh = DBI->connect($executor->dsn(), 'root', '.userMDS00', {
+         PrintError => 0,
+         RaiseError => 0,
+         AutoCommit => 1,
+-        mysql_multi_statements => 1,
+-        mysql_auto_reconnect => 1
++        mariadb_multi_statements => 1,
+     } );
+ 
+     if (not defined $dbh) {
+@@ -876,8 +875,7 @@ sub execute {
+                 PrintError => 0,
+                 RaiseError => 0,
+                 AutoCommit => 1,
+-                mysql_multi_statements => 1,
+-                mysql_auto_reconnect => 1
++                mariadb_multi_statements => 1,
+             } );
+ 
+             # If server is still connectable, it is not a real crash, but most likely a KILL query

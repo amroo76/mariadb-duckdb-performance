@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+#sudo docker exec mcs1 du -bcs /var/lib/columnstore | grep total | awk '{print $1}'
+#mariadb  -N -e "SELECT run_in_duckdb('SELECT * FROM pragma_database_size()');"
+wc -c </var/lib/mysql/duckdb.db

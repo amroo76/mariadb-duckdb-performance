@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+
+PASSWORD=${MCS_PASSWORD:-tsFgm457%3cj}
+MARIADB="mariadb --skip-ssl"
+
+# Recreate the database + table from a known-empty state.
+$MARIADB -e "DROP DATABASE IF EXISTS clickbench"
+$MARIADB -e "CREATE DATABASE clickbench character set utf8mb4"
+$MARIADB clickbench < create.sql
+
+# ColumnStore's recommended bulk loader is `cpimport`, not LOAD DATA
+# INFILE — the latter went through the SQL layer in 64KB chunks,
+# couldn't keep up with a 75 GB dataset, and would die mid-stream
+# with the cryptic "Internal error < 0 (Not system error) from
+# storage engine ColumnStore" documented in this entry's README.
+# cpimport bulk-imports column-stripe-natively and accepts STDIN, so
+# we can pipe the host-side hits.tsv straight in without docker cp.
+#sudo docker exec -i mcs1 cpimport clickbench hits -s '\t' < hits.tsv
+$MARIADB -e "SELECT run_in_duckdb('INSERT INTO clickbench.hits SELECT * REPLACE ( make_date(EventDate) AS EventDate, epoch_ms(EventTime * 1000) AS EventTime,  epoch_ms(ClientEventTime * 1000) AS ClientEventTime, epoch_ms(LocalEventTime * 1000) AS LocalEventTime) FROM read_parquet(''hits.parquet'', binary_as_string=True)');"
+
+#rm -f hits.tsv
+#sync

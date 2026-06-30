@@ -1,0 +1,6 @@
+Data size: 23454035968
+BENCH_CONCURRENT_CONNECTIONS=10 BENCH_CONCURRENT_DURATION=600 seed=clickbench \n
+Concurrent QPS: 1.497
+Concurrent error ratio: 0.025
+results/20260619/48-core.json
+
